@@ -1,25 +1,40 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .models import Task
+from .models import Category, Task
 
 
 # Home view:
 # - GET request: show all tasks.
-# - POST request: add a new task.
+# - POST request: add category or add task.
 def index(request):
     if request.method == 'POST':
-        # Read user input safely and remove extra spaces.
+        # Handle category form first.
+        category_name = (request.POST.get('category_name') or '').strip()
+        if category_name:
+            # Create category only if not already present.
+            Category.objects.get_or_create(name=category_name[:100])
+            return redirect('todos:index')
+
+        # Handle task form.
         title = (request.POST.get('title') or '').strip()
-        # Save only if title is not empty.
+        category_id = (request.POST.get('category_id') or '').strip()
         if title:
-            Task.objects.create(title=title)
+            selected_category = None
+            if category_id.isdigit():
+                selected_category = Category.objects.filter(pk=int(category_id)).first()
+            Task.objects.create(title=title[:200], category=selected_category)
         # Redirect to prevent duplicate submit on page refresh.
         return redirect('todos:index')
 
     # For GET requests, load tasks from database.
-    tasks = Task.objects.all()
-    return render(request, 'todos/index.html', {'tasks': tasks})
+    tasks = Task.objects.select_related('category').all()
+    categories = Category.objects.all()
+    return render(
+        request,
+        'todos/index.html',
+        {'tasks': tasks, 'categories': categories},
+    )
 
 
 # Toggle task completion status.
@@ -40,3 +55,32 @@ def delete_task(request, pk):
     task = get_object_or_404(Task, pk=pk)
     task.delete()
     return redirect('todos:index')
+
+
+# Edit one task:
+# - GET: show current data in form
+# - POST: save updated task title/category
+def edit_task(request, pk):
+    task = get_object_or_404(Task, pk=pk)
+
+    if request.method == 'POST':
+        # Read and clean submitted values.
+        title = (request.POST.get('title') or '').strip()
+        category_id = (request.POST.get('category_id') or '').strip()
+
+        # Save only if title is not empty.
+        if title:
+            task.title = title[:200]
+            task.category = None
+            if category_id.isdigit():
+                task.category = Category.objects.filter(pk=int(category_id)).first()
+            task.save(update_fields=['title', 'category'])
+            return redirect('todos:index')
+
+    # Load categories for dropdown in edit form.
+    categories = Category.objects.all()
+    return render(
+        request,
+        'todos/edit_task.html',
+        {'task': task, 'categories': categories},
+    )

@@ -9,6 +9,8 @@ app_name = 'todos'
 urlpatterns = [
     # Home page (list + add task).
     path('', views.index, name='index'),
+    # Edit task title/category.
+    path('<int:pk>/edit/', views.edit_task, name='edit'),
     # Toggle done/undone status.
     path('<int:pk>/toggle/', views.toggle, name='toggle'),
     # Delete a task.

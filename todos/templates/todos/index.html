@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Todo App</title>
+  <title>Todo App With Categories</title>
   <style>
     /* Simple page style for beginner project */
     body {
@@ -18,10 +18,15 @@
       display: flex;
       gap: 8px;
       margin-bottom: 20px;
+      flex-wrap: wrap;
     }
 
     input[type="text"] {
       flex: 1;
+      padding: 8px;
+    }
+
+    select {
       padding: 8px;
     }
 
@@ -58,22 +63,46 @@
     .actions {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .empty {
       color: gray;
       font-style: italic;
     }
+
+    .edit-link {
+      display: inline-block;
+      padding: 8px 12px;
+      border: 1px solid #999;
+      text-decoration: none;
+      color: #000;
+      background: #f7f7f7;
+    }
   </style>
 </head>
 <body>
   <!-- App title -->
-  <h1>Basic Django To-Do App</h1>
+  <h1>To-Do App</h1>
+
+  <!-- Form to add a new category -->
+  <form method="post" class="add-form">
+    {% csrf_token %}
+    <input type="text" name="category_name" placeholder="Enter category name (Work, Home)">
+    <button type="submit">Add Category</button>
+  </form>
 
   <!-- Form to add a new task -->
   <form method="post" class="add-form">
     {% csrf_token %}
     <input type="text" name="title" placeholder="Enter a new task" required>
+    <!-- Choose category for new task -->
+    <select name="category_id">
+      <option value="">No category</option>
+      {% for category in categories %}
+        <option value="{{ category.pk }}">{{ category.name }}</option>
+      {% endfor %}
+    </select>
     <button type="submit">Add</button>
   </form>
 
@@ -84,6 +113,10 @@
         <div class="left">
           <!-- If task is done, apply .done class -->
           <span class="{% if task.done %}done{% endif %}">{{ task.title }}</span>
+          <!-- Show category name if task has category -->
+          {% if task.category %}
+            <small>({{ task.category.name }})</small>
+          {% endif %}
         </div>
 
         <div class="actions">
@@ -100,6 +133,9 @@
             {% csrf_token %}
             <button type="submit">Delete</button>
           </form>
+
+          <!-- Go to edit page -->
+          <a class="edit-link" href="{% url 'todos:edit' task.pk %}">Edit</a>
         </div>
       </li>
     {% empty %}
