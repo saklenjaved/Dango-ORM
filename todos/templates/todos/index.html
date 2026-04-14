@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo App</title>
+  <style>
+    /* Simple page style for beginner project */
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 0 15px;
+    }
+
+    /* Input form row */
+    form.add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 8px;
+    }
+
+    button {
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    /* Task list style */
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .left {
+      flex: 1;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty {
+      color: gray;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <!-- App title -->
+  <h1>Basic Django To-Do App</h1>
+
+  <!-- Form to add a new task -->
+  <form method="post" class="add-form">
+    {% csrf_token %}
+    <input type="text" name="title" placeholder="Enter a new task" required>
+    <button type="submit">Add</button>
+  </form>
+
+  <!-- Show all tasks -->
+  <ul>
+    {% for task in tasks %}
+      <li>
+        <div class="left">
+          <!-- If task is done, apply .done class -->
+          <span class="{% if task.done %}done{% endif %}">{{ task.title }}</span>
+        </div>
+
+        <div class="actions">
+          <!-- Toggle done/undo -->
+          <form method="post" action="{% url 'todos:toggle' task.pk %}">
+            {% csrf_token %}
+            <button type="submit">
+              {% if task.done %}Undo{% else %}Done{% endif %}
+            </button>
+          </form>
+
+          <!-- Delete task -->
+          <form method="post" action="{% url 'todos:delete' task.pk %}">
+            {% csrf_token %}
+            <button type="submit">Delete</button>
+          </form>
+        </div>
+      </li>
+    {% empty %}
+      <li class="empty">No tasks yet. Add your first task above.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
