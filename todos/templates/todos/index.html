@@ -79,6 +79,39 @@
       color: #000;
       background: #f7f7f7;
     }
+
+    .meta {
+      color: #555;
+      margin-left: 6px;
+    }
+
+    .priority-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .priority-low {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #a5d6a7;
+    }
+
+    .priority-medium {
+      background: #fff8e1;
+      color: #8d6e00;
+      border: 1px solid #ffe082;
+    }
+
+    .priority-high {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 1px solid #ef9a9a;
+    }
   </style>
 </head>
 <body>
@@ -103,6 +136,12 @@
         <option value="{{ category.pk }}">{{ category.name }}</option>
       {% endfor %}
     </select>
+    <!-- Choose priority for new task -->
+    <select name="priority">
+      {% for code, label in priority_choices %}
+        <option value="{{ code }}"{% if code == 'M' %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
     <button type="submit">Add</button>
   </form>
 
@@ -115,8 +154,13 @@
           <span class="{% if task.done %}done{% endif %}">{{ task.title }}</span>
           <!-- Show category name if task has category -->
           {% if task.category %}
-            <small>({{ task.category.name }})</small>
+            <small class="meta">Category: {{ task.category.name }}</small>
           {% endif %}
+          <span
+            class="priority-badge {% if task.priority == 'H' %}priority-high{% elif task.priority == 'M' %}priority-medium{% else %}priority-low{% endif %}"
+          >
+            {{ task.get_priority_display }}
+          </span>
         </div>
 
         <div class="actions">

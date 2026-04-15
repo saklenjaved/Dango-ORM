@@ -8,6 +8,8 @@ from .models import Category, Task
 # - GET request: show all tasks.
 # - POST request: add category or add task.
 def index(request):
+    valid_priorities = {code for code, _ in Task.PRIORITY_CHOICES}
+
     if request.method == 'POST':
         # Handle category form first.
         category_name = (request.POST.get('category_name') or '').strip()
@@ -19,11 +21,18 @@ def index(request):
         # Handle task form.
         title = (request.POST.get('title') or '').strip()
         category_id = (request.POST.get('category_id') or '').strip()
+        priority = (request.POST.get('priority') or Task.PRIORITY_MEDIUM).strip().upper()
         if title:
             selected_category = None
             if category_id.isdigit():
                 selected_category = Category.objects.filter(pk=int(category_id)).first()
-            Task.objects.create(title=title[:200], category=selected_category)
+            if priority not in valid_priorities:
+                priority = Task.PRIORITY_MEDIUM
+            Task.objects.create(
+                title=title[:200],
+                category=selected_category,
+                priority=priority,
+            )
         # Redirect to prevent duplicate submit on page refresh.
         return redirect('todos:index')
 
@@ -33,7 +42,11 @@ def index(request):
     return render(
         request,
         'todos/index.html',
-        {'tasks': tasks, 'categories': categories},
+        {
+            'tasks': tasks,
+            'categories': categories,
+            'priority_choices': Task.PRIORITY_CHOICES,
+        },
     )
 
 
@@ -62,11 +75,13 @@ def delete_task(request, pk):
 # - POST: save updated task title/category
 def edit_task(request, pk):
     task = get_object_or_404(Task, pk=pk)
+    valid_priorities = {code for code, _ in Task.PRIORITY_CHOICES}
 
     if request.method == 'POST':
         # Read and clean submitted values.
         title = (request.POST.get('title') or '').strip()
         category_id = (request.POST.get('category_id') or '').strip()
+        priority = (request.POST.get('priority') or Task.PRIORITY_MEDIUM).strip().upper()
 
         # Save only if title is not empty.
         if title:
@@ -74,7 +89,11 @@ def edit_task(request, pk):
             task.category = None
             if category_id.isdigit():
                 task.category = Category.objects.filter(pk=int(category_id)).first()
-            task.save(update_fields=['title', 'category'])
+            if priority in valid_priorities:
+                task.priority = priority
+            else:
+                task.priority = Task.PRIORITY_MEDIUM
+            task.save(update_fields=['title', 'category', 'priority'])
             return redirect('todos:index')
 
     # Load categories for dropdown in edit form.
@@ -82,5 +101,9 @@ def edit_task(request, pk):
     return render(
         request,
         'todos/edit_task.html',
-        {'task': task, 'categories': categories},
+        {
+            'task': task,
+            'categories': categories,
+            'priority_choices': Task.PRIORITY_CHOICES,
+        },
     )

@@ -14,8 +14,8 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
     # Columns visible in task list page in admin.
-    list_display = ('title', 'category', 'done', 'created_at')
+    list_display = ('title', 'priority', 'category', 'done', 'created_at')
     # Filter sidebar by completion status and category.
-    list_filter = ('done', 'category')
+    list_filter = ('done', 'priority', 'category')
     # Enable search by task title.
     search_fields = ('title',)

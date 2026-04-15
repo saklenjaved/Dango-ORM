@@ -13,10 +13,25 @@ class Category(models.Model):
 
 # Task model represents one todo item in database.
 class Task(models.Model):
+    PRIORITY_LOW = "L"
+    PRIORITY_MEDIUM = "M"
+    PRIORITY_HIGH = "H"
+    PRIORITY_CHOICES = [
+        (PRIORITY_LOW, "Low"),
+        (PRIORITY_MEDIUM, "Medium"),
+        (PRIORITY_HIGH, "High"),
+    ]
+
     # Title/text for the task (for example: "Buy milk").
     title = models.CharField(max_length=200)
     # done=False means pending, done=True means completed.
     done = models.BooleanField(default=False)
+    # Simple code-based priority level for each task.
+    priority = models.CharField(
+        max_length=1,
+        choices=PRIORITY_CHOICES,
+        default=PRIORITY_MEDIUM,
+    )
     # Store date and time when task is created.
     created_at = models.DateTimeField(auto_now_add=True)
     # Optional category for organizing tasks.
